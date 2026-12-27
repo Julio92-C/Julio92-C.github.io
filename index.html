@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bioinformatic Science · Long-read metagenomics &amp; microbiome bioinformatics</title>
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="description" content="PhD bioinformatics portfolio: long-read (ONT) metagenomics pipelines, low-biomass contamination assessment, antimicrobial resistance, interactive microbiome apps and the Bioinformatic Science YouTube channel.">
+<meta property="og:title" content="Bioinformatic Science · Long-read metagenomics &amp; microbiome bioinformatics">
+<meta property="og:description" content="Long-read metagenomics pipelines, AMR and low-biomass microbiome tools. New: EP01, What is long-read metagenomics?">
+<meta property="og:image" content="https://julio92-c.github.io/img/ep01.jpg">
+<meta property="og:url" content="https://julio92-c.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..800,50&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3eee3; --paper-2:#ebe4d4; --ink:#1d1b16; --ink-soft:#5a5446;
+  --rule:#cfc5ae; --agar:#0f5c55; --agar-2:#d7e6df; --tube:#d9541e;
+  --display:'Fraunces',Georgia,serif; --body:'Source Serif 4',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:18px/1.6 var(--body);
+  background-image:radial-gradient(rgba(29,27,22,.045) 1px,transparent 1px);background-size:22px 22px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(243,238,227,.88);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
+nav .id{font-family:var(--display);font-weight:600;font-size:1.05rem}
+nav .id b{color:var(--tube)}
+nav .id{display:flex;align-items:center;gap:10px;text-decoration:none}
+nav .id img{border-radius:6px;display:block}
+nav .id i{font-style:italic;font-weight:400;color:var(--agar);}
+nav ul{display:flex;gap:28px;list-style:none}
+nav a{text-decoration:none}
+nav ul a:hover{color:var(--agar)}
+
+/* hero */
+header{padding:96px 0 56px;position:relative;overflow:hidden}
+.kicker{color:var(--agar);display:flex;gap:12px;align-items:center}
+.kicker::before{content:"";width:36px;height:1px;background:var(--agar)}
+h1{font-family:var(--display);font-weight:340;font-variation-settings:"SOFT" 50;font-size:clamp(2.8rem,7.4vw,6.4rem);line-height:.98;letter-spacing:-.025em;margin:22px 0 28px;max-width:13ch}
+h1 em{font-style:italic;color:var(--agar);font-weight:300}
+h1 .dot{color:var(--tube)}
+.lede{max-width:56ch;font-size:1.2rem;color:var(--ink-soft)}
+.lede strong{color:var(--ink);font-weight:600}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:36px;color:var(--ink-soft)}
+.hero-meta span::before{content:"▸ ";color:var(--tube)}
+.hero-meta a{color:var(--tube);text-decoration-thickness:1px;text-underline-offset:3px}
+.trace{position:absolute;right:-40px;top:70px;width:46%;max-width:560px;opacity:.9;pointer-events:none}
+.trace path{fill:none;stroke:var(--agar);stroke-width:1.6;stroke-dasharray:2400;stroke-dashoffset:2400;animation:draw 3.2s .3s ease-out forwards}
+.trace .t2{stroke:var(--tube);stroke-width:1;opacity:.7;animation-delay:.9s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.rise{opacity:0;transform:translateY(14px);animation:rise .8s ease-out forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* section heads */
+section{padding:72px 0;border-top:1px solid var(--rule)}
+.sec-head{display:grid;grid-template-columns:120px 1fr;gap:24px;margin-bottom:44px;align-items:baseline}
+.sec-head .no{font-family:var(--display);font-size:3.2rem;font-weight:300;color:var(--tube);line-height:1}
+h2{font-family:var(--display);font-weight:450;font-size:clamp(1.9rem,3.6vw,2.8rem);letter-spacing:-.015em;line-height:1.1}
+.sec-head p{color:var(--ink-soft);max-width:62ch;margin-top:10px}
+
+/* pipeline chain */
+.chain{position:relative;display:grid;gap:0}
+.chain::before{content:"";position:absolute;left:59px;top:20px;bottom:20px;width:2px;
+  background:repeating-linear-gradient(var(--agar) 0 6px,transparent 6px 12px)}
+.step{display:grid;grid-template-columns:120px 1fr;gap:24px;padding:22px 0}
+.node{position:relative;display:flex;justify-content:center;padding-top:6px}
+.node i{width:20px;height:20px;border-radius:50%;background:var(--paper);border:2px solid var(--agar);box-shadow:0 0 0 6px var(--paper);transition:.3s}
+.step:hover .node i{background:var(--tube);border-color:var(--tube);transform:scale(1.15)}
+.card{background:#fbf8f1;border:1px solid var(--rule);padding:28px 32px;position:relative;transition:transform .3s,box-shadow .3s}
+.card::before{content:"";position:absolute;top:-1px;left:-1px;width:60px;height:4px;background:var(--agar)}
+.step:hover .card{transform:translateX(6px);box-shadow:-6px 6px 0 var(--agar-2)}
+.card-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+h3{font-family:var(--display);font-weight:600;font-size:1.7rem;letter-spacing:-.01em}
+h3 small{font-family:var(--body);font-weight:400;font-size:1rem;color:var(--ink-soft);font-style:italic;margin-left:8px}
+.role{color:var(--tube)}
+.card p{margin:12px 0 16px;max-width:70ch}
+.card ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px 28px;margin-bottom:18px;font-size:.95rem}
+.card li::before{content:"— ";color:var(--agar)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tags span{font-family:var(--mono);font-size:.7rem;padding:3px 9px;border:1px solid var(--rule);background:var(--paper)}
+.links{display:flex;gap:20px;flex-wrap:wrap}
+.links a{font-family:var(--mono);font-size:.78rem;text-decoration:none;border-bottom:1px solid var(--tube);padding-bottom:1px}
+.links a:hover{color:var(--tube)}
+.links a::after{content:" ↗"}
+
+/* apps grid */
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.app{border:1px solid var(--ink);padding:26px;background:#fbf8f1;display:flex;flex-direction:column;gap:12px;transition:background .3s}
+.app:hover{background:var(--agar-2)}
+.app .habitat{color:var(--agar)}
+.app h3{font-size:1.5rem}
+.app p{font-size:.97rem;flex:1}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0;border:1px solid var(--rule)}
+.skills div{padding:24px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.skills h4{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--tube);margin-bottom:10px;font-weight:600}
+.skills p{font-size:.95rem}
+
+/* conferences */
+.confs{display:grid;gap:0;border-top:1px solid var(--ink)}
+.conf{display:grid;grid-template-columns:150px 1fr 190px;gap:24px;padding:22px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.conf .when{font-family:var(--display);font-size:1.5rem;font-weight:400;color:var(--tube)}
+.conf h3{font-size:1.15rem;font-weight:500;line-height:1.35}
+.conf .where{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);text-align:right}
+.conf .badge{display:inline-block;font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;margin-left:8px;background:var(--tube);color:var(--paper);vertical-align:middle}
+/* activity */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--rule);margin-bottom:28px}
+.stat{padding:22px 24px;border-right:1px solid var(--rule)}
+.stat b{display:block;font-family:var(--display);font-size:2.6rem;font-weight:400;line-height:1;color:var(--agar)}
+.stat span{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+.heat{overflow-x:auto;padding:18px;border:1px solid var(--rule);background:#fbf8f1}
+.heat svg{display:block}
+.heat-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:10px;color:var(--ink-soft)}
+.achv{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.achv div{display:flex;align-items:center;gap:12px;padding:12px 18px;border:1px solid var(--ink);background:#fbf8f1}
+.achv i{font-style:normal;font-size:1.6rem}
+.achv b{font-family:var(--display);font-weight:600}
+.achv small{display:block;font-family:var(--mono);font-size:.68rem;color:var(--ink-soft);text-transform:uppercase}
+/* walkthroughs */
+.walks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:#3a362d;border:1px solid #3a362d;margin-bottom:36px}
+.walk{background:var(--ink);padding:22px}
+.walk .ep{font-family:var(--mono);font-size:.7rem;color:var(--tube);letter-spacing:.08em}
+.walk h3{font-size:1.2rem;font-weight:500;margin:8px 0 6px;color:var(--paper)}
+.walk p{font-size:.9rem;color:#bdb5a1}
+.walk .soon{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;color:#8d8572}
+@media (max-width:760px){.conf{grid-template-columns:1fr;gap:6px}.conf .where{text-align:left}}
+
+/* channel */
+.channel{background:var(--ink);color:var(--paper);border:none}
+.channel .sec-head .no{color:var(--tube)}
+.channel .sec-head p{color:#bdb5a1}
+.yt{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.btn{display:inline-block;font-family:var(--mono);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:14px 22px;background:var(--tube);color:var(--paper);transition:transform .2s}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:3px 3px 0 var(--paper)}
+.btn.ghost{background:transparent;border:1px solid var(--paper)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:34px}
+.hero-cta .btn{padding:12px 20px}
+.hero-cta .btn.ghost{border-color:var(--ink);color:var(--ink)}
+.hero-cta .btn:hover{box-shadow:3px 3px 0 var(--ink)}
+.hero-cta .where{color:var(--ink-soft);margin-left:6px}
+/* featured episode */
+.feature{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;margin-bottom:44px;align-items:start}
+.player{position:relative;aspect-ratio:16/9;background:#000;border:1px solid #3a362d;overflow:hidden}
+.player button{all:unset;cursor:pointer;position:absolute;inset:0;display:block}
+.player img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,filter .5s}
+.player button:hover img,.player button:focus-visible img{transform:scale(1.02);filter:brightness(.85)}
+.player .play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--tube);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(217,84,30,.6);animation:pulse 2.4s infinite}
+.player .play::after{content:"";margin-left:6px;border-left:24px solid var(--paper);border-top:15px solid transparent;border-bottom:15px solid transparent}
+.player .len{position:absolute;right:12px;bottom:12px;font-family:var(--mono);font-size:.72rem;background:rgba(0,0,0,.75);color:#fff;padding:3px 8px}
+.player button:focus-visible{outline:3px solid var(--tube);outline-offset:-3px}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@keyframes pulse{70%{box-shadow:0 0 0 18px rgba(217,84,30,0)}100%{box-shadow:0 0 0 0 rgba(217,84,30,0)}}
+.feature .live{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tube);display:flex;align-items:center;gap:8px}
+.feature .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tube)}
+.feature h3{font-family:var(--display);font-weight:420;font-size:1.75rem;line-height:1.15;margin:10px 0 12px;color:var(--paper)}
+.feature p{font-size:.95rem;color:#bdb5a1}
+.chap{list-style:none;margin:20px 0 0;border-top:1px solid #3a362d}
+.chap li{border-bottom:1px solid #3a362d}
+.chap a{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:7px 0;text-decoration:none;font-size:.92rem;color:var(--paper)}
+.chap a span{font-family:var(--mono);font-size:.74rem;color:var(--tube);padding-top:3px}
+.chap a:hover{color:var(--tube)}
+.ep-extra{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:44px}
+.ep-extra h4{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#8d8572;margin-bottom:12px;font-weight:400}
+.ep-extra ul{list-style:none}
+.ep-extra li{font-size:.9rem;color:#bdb5a1;padding:8px 0;border-bottom:1px solid #3a362d}
+.ep-extra li a{color:var(--paper);text-decoration-color:var(--tube);text-underline-offset:3px}
+.ep-extra li b{color:var(--paper);font-weight:600}
+.walk.out{outline:1px solid var(--tube);outline-offset:-1px}
+.walk.out .soon{color:var(--tube)}
+a.walk{display:block;text-decoration:none;transition:background .2s}
+a.walk:hover{background:#26231d}
+@media (min-width:901px){.walks{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.feature,.ep-extra{grid-template-columns:1fr;gap:28px}}
+
+footer{padding:40px 0;color:var(--ink-soft)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+
+@media (max-width:760px){
+  nav ul{display:none}
+  .trace{opacity:.25;width:90%;top:40px}
+  .sec-head,.step{grid-template-columns:1fr}
+  .sec-head .no{font-size:2.2rem}
+  .chain::before,.node{display:none}
+  .card{padding:22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rise{opacity:1;transform:none}.trace path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="id" href="#top"><img src="img/icon-64.png" alt="" width="30" height="30"><span>Bioinformatic <i>Science</i><b>.</b></span></a>
+  <ul class="mono">
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#apps">Apps</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#activity">Activity</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#channel">YouTube</a></li>
+  </ul>
+</div></nav>
+
+<header id="top"><div class="wrap">
+  <svg class="trace" viewBox="0 0 560 300" aria-hidden="true">
+    <path d="M0 150 L30 150 L38 120 L46 175 L60 140 L72 150 L96 150 L104 92 L112 205 L122 128 L136 162 L150 150 L176 150 L182 132 L190 168 L200 150 L232 150 L240 70 L248 230 L258 110 L268 182 L280 150 L310 150 L318 128 L326 172 L338 150 L368 150 L376 96 L384 204 L396 140 L408 158 L420 150 L452 150 L460 118 L468 180 L480 150 L560 150"/>
+    <path class="t2" d="M0 190 C80 170 120 230 200 200 S320 160 380 196 S500 220 560 188"/>
+  </svg>
+  <div class="mono kicker rise">PhD Bioinformatics · University of West London</div>
+  <h1 class="rise" style="animation-delay:.12s">Reading <em>microbial</em> communities, one long read at a time<span class="dot">.</span></h1>
+  <p class="lede rise" style="animation-delay:.24s">I build <strong>reproducible pipelines and tools for long-read (Oxford Nanopore) metagenomics</strong>: from raw reads in low-biomass samples to taxonomy, antimicrobial resistance, virulence and mobile genetic elements, all the way to an interactive report.</p>
+  <div class="hero-meta mono rise" style="animation-delay:.36s">
+    <span>Respiratory &amp; hospital microbiomes</span>
+    <span>Poultry gut microbiome</span>
+    <span>AMR · virulome · mobilome</span>
+    <span><a href="#channel">New on YouTube: EP01</a></span>
+  </div>
+  <div class="hero-cta rise" style="animation-delay:.48s">
+    <a class="btn" id="mail" href="#" data-u="juliocesar921016" data-d="gmail.com">Email me</a>
+    <a class="btn ghost" href="https://www.linkedin.com/in/julio-c-ortega-cambara-728043312/">LinkedIn</a>
+    <a class="btn ghost" href="https://github.com/Julio92-C">GitHub</a>
+    <a class="btn ghost" href="https://www.youtube.com/@bioinformaticscience3664">YouTube</a>
+    <a class="btn ghost" href="https://x.com/JulioCe95898617">X / Twitter</a>
+    <span class="mono where">London, UK</span>
+  </div>
+</div></header>
+
+<section id="pipeline"><div class="wrap">
+  <div class="sec-head">
+    <div class="no">01</div>
+    <div><h2>From sequence to results</h2>
+    <p>My current projects fit together into one chain. Each tool hands a stable, documented output to the next, so a study can go from raw ONT reads to a verified report with no hand-edited scripts in between.</p></div>
+  </div>
+
+  <div class="chain">
+    <article class="step"><div class="node"><i></i></div><div class="card">
+      <div class="card-top"><h3>PNEUMA <small>upstream processing</small></h3><span class="mono role">Nextflow DSL2 · v0.4.1</span></div>
+      <p>End-to-end pipeline for ONT metagenomics of low-biomass respiratory samples such as sputum and bronchoalveolar lavage, where host DNA dominates and reagent contaminants can rival the real community.</p>
+      <ul>
+        <li>Host depletion with Hostile before classification</li>
+        <li>Negative-control-aware contaminant removal (Recentrifuge)</li>
+        <li>Low-depth flagging instead of silent over-interpretation</li>
+        <li>Resistome, virulome and plasmid profiling; multi-batch pooling</li>
+      </ul>
+      <div class="tags"><span>Nextflow</span><span>nf-core template</span><span>Docker</span><span>Singularity</span><span>Kraken2</span><span>ONT</span></div>
+      <div class="links"><a href="https://github.com/Julio92-C/pneuma">Repository</a></div>
+    </div></article>
+
+    <article class="step"><div class="node"><i></i></div><div class="card">
+      <div class="card-top"><h3>MERIDIAN <small>downstream analysis</small></h3><span class="mono role">R · Quarto · v1.4.1</span></div>
+      <p><em>Metagenomic Evaluation of Resistance, Identity &amp; Diversity through Integrated Analysis of Nanopore sequencing.</em> One <code>config.yaml</code> per study replaces 30–50 hand-edited R scripts, and one command goes from Kraken2/Bracken/ABRicate reports to a publication-ready HTML report.</p>
+      <ul>
+        <li>Decontamination and TPM normalisation</li>
+        <li>α/β diversity and ALDEx2 differential abundance</li>
+        <li>Resistome / virulome / mobilome profiling (CARD, VFDB, PlasmidFinder)</li>
+        <li>Tripartite network, composite TIFFs and a <code>manifest.json</code> catalogue</li>
+      </ul>
+      <div class="tags"><span>R ≥ 4.5</span><span>Quarto</span><span>vegan</span><span>ALDEx2</span><span>YAML config</span></div>
+      <div class="links"><a href="https://github.com/Julio92-C/meridian">Repository</a></div>
+    </div></article>
+
+    <article class="step"><div class="node"><i></i></div><div class="card">
+      <div class="card-top"><h3>contamscope <small>contaminant assessment</small></h3><span class="mono role">R package</span></div>
+      <p>Exploratory taxonomy and contaminant assessment for low-biomass data (lung tissue, BAL, blood, placenta) from 16S amplicon or shotgun classifier outputs and their negative controls. Every number in its tables, figures and draft report is recomputed by an independent script, and each finding is re-checked across classifiers, databases, patients and batches.</p>
+      <div class="tags"><span>R</span><span>Python</span><span>16S</span><span>shotgun</span><span>decontam</span><span>pkgdown</span></div>
+      <div class="links"><a href="https://julio92-c.github.io/contamscope/">Documentation site</a><a href="https://github.com/Julio92-C/contamscope">Repository</a></div>
+    </div></article>
+
+    <article class="step"><div class="node"><i></i></div><div class="card">
+      <div class="card-top"><h3>metaomics-scribe <small>manuscript drafting</small></h3><span class="mono role">Python · in development</span></div>
+      <p>A research agent that turns a finished metagenomics analysis into a manuscript draft. It reads only the pipeline's <code>manifest.json</code>, so every quantitative claim traces back to a value the analysis produced, and sections without data are flagged for the author rather than filled in.</p>
+      <div class="tags"><span>Python 3.12</span><span>LLM agents</span><span>JSON schema contract</span></div>
+      <div class="links"><a href="https://github.com/Julio92-C/metaomics-scribe">Repository</a></div>
+    </div></article>
+  </div>
+</div></section>
+
+<section id="apps"><div class="wrap">
+  <div class="sec-head">
+    <div class="no">02</div>
+    <div><h2>Interactive microbiome apps</h2>
+    <p>Shiny applications that let researchers and clinicians explore taxonomy and resistance data themselves, without writing code.</p></div>
+  </div>
+  <div class="apps">
+    <article class="app">
+      <span class="mono habitat">Habitat · Hospital</span>
+      <h3>hosMicro</h3>
+      <p>Explore the hospital microbiome: pathogen identification, antimicrobial resistance patterns, virulence factors and the mobile genetic elements that spread them. Ships as a Docker image.</p>
+      <div class="tags"><span>Shiny</span><span>Docker</span><span>Kraken2 + ABRicate</span></div>
+      <div class="links"><a href="https://github.com/Julio92-C/hosMicro">Repository</a></div>
+    </article>
+    <article class="app">
+      <span class="mono habitat">Habitat · Poultry gut</span>
+      <h3>chickMicro</h3>
+      <p>AMR profiling of the broiler chicken gut across three diets (reference, soybean meal, seaweed). Filter by database, coverage and identity, view MDR patterns and export HTML reports.</p>
+      <div class="tags"><span>Shiny</span><span>CARD · VFDB · PlasmidFinder</span></div>
+      <div class="links"><a href="https://github.com/Julio92-C/chickMicro">Repository</a></div>
+    </article>
+    <article class="app">
+      <span class="mono habitat">Pathogen · K. pneumoniae</span>
+      <h3>MDR-hvKp</h3>
+      <p>Genomic diversity and population structure of multidrug-resistant hypervirulent <em>Klebsiella pneumoniae</em>, a WHO priority pathogen: track genetic variation and spread.</p>
+      <div class="tags"><span>Shiny</span><span>heatmaply</span><span>plotly</span></div>
+      <div class="links"><a href="https://github.com/Julio92-C/MDR-hvKp">Repository</a></div>
+    </article>
+  </div>
+</div></section>
+
+<section id="research"><div class="wrap">
+  <div class="sec-head">
+    <div class="no">03</div>
+    <div><h2>Research &amp; collaborations</h2>
+    <p>Studies these tools were built for, with partners including UCL, the Royal Free Hospital, the University of Oxford, the Natural History Museum and UKHSA.</p></div>
+  </div>
+  <div class="apps">
+    <article class="app">
+      <span class="mono habitat">ASM Microbe 2027 · Chicago</span>
+      <h3>Sputum metagenomics</h3>
+      <p>Long-read sputum metagenomics in immunocompromised adults reveals persistent <em>Haemophilus influenzae</em> dominance, part of a paired exhaled-breath and sputum study (Royal Free Hospital/UCLH).</p>
+    </article>
+    <article class="app">
+      <span class="mono habitat">Preprint · bioRxiv 2026</span>
+      <h3>Hospital air &amp; surfaces</h3>
+      <p>Air and surface microbiomes across a UK hospital: critical pathogens with carbapenem and vancomycin resistance determinants and plasmid replicons across ten wards.</p>
+      <div class="links"><a href="https://doi.org/10.64898/2026.03.13.711524">Preprint</a></div>
+    </article>
+    <article class="app">
+      <span class="mono habitat">Frontiers in Microbiology 2026</span>
+      <h3>Seaweed &amp; the chicken gut</h3>
+      <p>Dulse supplementation and the broiler caecal bacteriome and its resistance, virulence and mobile genes, studied with long reads. A second feeding trial is in preparation.</p>
+      <div class="links"><a href="https://doi.org/10.3389/fmicb.2026.1868730">Paper</a></div>
+    </article>
+    <article class="app">
+      <span class="mono habitat">UCL collaboration · in progress</span>
+      <h3>Lung carcinogenesis</h3>
+      <p>16S profiling across the Normal → low-grade → high-grade → lung squamous carcinoma continuum on ONT full-length and Illumina V3/V4, with cross-platform concordance.</p>
+    </article>
+    <article class="app">
+      <span class="mono habitat">UCL collaboration · in progress</span>
+      <h3>Oral–gut axis in NETs</h3>
+      <p>Paired saliva and stool from neuroendocrine tumour patients before and after treatment (Element AVITI, nf-core/ampliseq): do oral taxa reach the gut?</p>
+    </article>
+  </div>
+</div></section>
+
+<section id="conferences"><div class="wrap">
+  <div class="sec-head">
+    <div class="no">04</div>
+    <div><h2>Conferences &amp; teaching</h2></div>
+  </div>
+  <div class="confs">
+    <div class="conf"><span class="when">Jun 2027</span><h3>Long-read sputum metagenomics in immunocompromised adults reveals persistent <em>Haemophilus influenzae</em> dominance<span class="badge">Accepted</span></h3><span class="where">ASM Microbe 2027 · Chicago</span></div>
+    <div class="conf"><span class="when">Apr 2026</span><h3>Network analysis of the broiler caecal microbiota reveals commensal reservoirs linked to resistance and virulence under Dulse feeding</h3><span class="where">Poster · ESCMID Global 2026 · Munich</span></div>
+    <div class="conf"><span class="when">Apr 2025</span><h3>Analyses of hospital microbiomes revealed a diverse range of critical pathogens associated with hospital-acquired infections</h3><span class="where">Poster · ESCMID Global 2025 · Vienna</span></div>
+    <div class="conf"><span class="when">2025 –</span><h3>Metagenomics and GWAS: invited teaching module, MSc Bioinformatics and Systems Biology</h3><span class="where">University of West London</span></div>
+  </div>
+</div></section>
+
+<section id="activity"><div class="wrap">
+  <div class="sec-head">
+    <div class="no">05</div>
+    <div><h2>Open-source activity</h2>
+    <p>GitHub activity over the last twelve months (public and private repositories), refreshed daily.</p></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b data-k="contributions">1,134</b><span>contributions</span></div>
+    <div class="stat"><b data-k="commits">1,033</b><span>commits</span></div>
+    <div class="stat"><b data-k="pull_requests">63</b><span>pull requests</span></div>
+    <div class="stat"><b data-k="repos_contributed">17</b><span>repositories</span></div>
+  </div>
+  <div class="heat"><svg id="heatmap" role="img" aria-label="Contribution calendar for the last year"></svg></div>
+  <div class="heat-foot mono"><span>Less <svg width="74" height="10" aria-hidden="true"><rect width="10" height="10" fill="#e4dccb"/><rect x="16" width="10" height="10" fill="#b8d3c8"/><rect x="32" width="10" height="10" fill="#6fa595"/><rect x="48" width="10" height="10" fill="#2f7a6e"/><rect x="64" width="10" height="10" fill="#0f5c55"/></svg> More</span><span id="stats-updated">Updated 2026-12-26</span></div>
+  <div class="achv">
+    <div><i>🦈</i><span><b>Pull Shark ×2</b><small>GitHub achievement</small></span></div>
+    <div><i>🤝</i><span><b>Pair Extraordinaire ×2</b><small>GitHub achievement</small></span></div>
+    <div><i>⭐</i><span><b>GitHub Pro</b><small>Highlight</small></span></div>
+    <div><i>🧬</i><span><b>nf-core</b><small>Community member</small></span></div>
+  </div>
+</div></section>
+
+<section id="skills"><div class="wrap">
+  <div class="sec-head">
+    <div class="no">06</div>
+    <div><h2>Toolkit</h2></div>
+  </div>
+  <div class="skills">
+    <div><h4>Sequencing &amp; QC</h4><p>Oxford Nanopore long reads, host depletion, read QC, genome assembly of small and mid-sized genomes</p></div>
+    <div><h4>Taxonomy</h4><p>Kraken2, Bracken, Recentrifuge, 16S amplicon and shotgun profiling, negative-control handling</p></div>
+    <div><h4>Functional profiling</h4><p>ABRicate with CARD, VFDB and PlasmidFinder: resistome, virulome and mobilome</p></div>
+    <div><h4>Statistics</h4><p>α/β diversity, ordination, ALDEx2 differential abundance, co-occurrence networks</p></div>
+    <div><h4>Workflow engineering</h4><p>Nextflow DSL2, nf-core, Docker, Singularity, HPC clusters, config-driven R workflows</p></div>
+    <div><h4>Communication</h4><p>Shiny, Quarto reports, pkgdown sites, publication figures, AI-assisted manuscript tooling</p></div>
+  </div>
+</div></section>
+
+<section id="channel" class="channel"><div class="wrap">
+  <div class="sec-head">
+    <div class="no">07</div>
+    <div><h2>Bioinformatics tutorials on YouTube</h2>
+    <p>Step-by-step videos on <em>Bioinformatic Science</em>, each with its commands and public test data on GitHub. New episodes every two weeks.</p></div>
+  </div>
+  <div class="feature">
+    <div class="player" id="ep01-player">
+      <button type="button" aria-label="Play EP01: What is long-read metagenomics?" data-id="L8vsedNUvVI">
+        <img src="img/ep01.jpg" alt="EP01 title card: What is long-read metagenomics?" width="1280" height="720" loading="lazy">
+        <span class="play" aria-hidden="true"></span>
+        <span class="len">6:40</span>
+      </button>
+    </div>
+    <div>
+      <div class="live">Out now · Episode 01</div>
+      <h3>What is long-read metagenomics?</h3>
+      <p>16S vs shotgun, why Oxford Nanopore long reads let us link resistance genes to their host and to mobile elements, the five steps of a typical workflow, and the low-biomass contamination problem.</p>
+      <ol class="chap" aria-label="Chapters">
+          <li><a href="https://www.youtube.com/watch?v=L8vsedNUvVI&amp;t=0s" data-t="0"><span>0:00</span>Intro</a></li>
+          <li><a href="https://www.youtube.com/watch?v=L8vsedNUvVI&amp;t=41s" data-t="41"><span>0:41</span>What is metagenomics?</a></li>
+          <li><a href="https://www.youtube.com/watch?v=L8vsedNUvVI&amp;t=75s" data-t="75"><span>1:15</span>16S or shotgun?</a></li>
+          <li><a href="https://www.youtube.com/watch?v=L8vsedNUvVI&amp;t=144s" data-t="144"><span>2:24</span>Why long reads?</a></li>
+          <li><a href="https://www.youtube.com/watch?v=L8vsedNUvVI&amp;t=228s" data-t="228"><span>3:48</span>The workflow, in five steps</a></li>
+          <li><a href="https://www.youtube.com/watch?v=L8vsedNUvVI&amp;t=317s" data-t="317"><span>5:17</span>The low-biomass problem</a></li>
+          <li><a href="https://www.youtube.com/watch?v=L8vsedNUvVI&amp;t=353s" data-t="353"><span>5:53</span>What&rsquo;s next</a></li>
+      </ol>
+    </div>
+  </div>
+  <div class="ep-extra">
+    <div>
+      <h4>Papers behind this episode</h4>
+      <ul>
+        <li><b>Ortega Cambara J.C. et al. (2026).</b> Long-reads metagenomics reveals the effects of dulse supplementation on the poultry caecal bacteriome and its associated genetic repertoire. <em>Frontiers in Microbiology</em> 17:1868730. <a href="https://doi.org/10.3389/fmicb.2026.1868730">doi</a></li>
+        <li><b>Ortega Cambara J.C. et al. (2026).</b> Comprehensive analysis of air and surface hospital microbiomes uncovers potential hotspots and avenues for transmission of diverse pathogens linked to hospital-acquired infections. <em>bioRxiv</em>. <a href="https://doi.org/10.64898/2026.03.13.711524">doi</a></li>
+        <li><b>Ortega Cambara J.C. et al.</b> Long-read sputum metagenomics in immunocompromised adults reveals persistent <em>Haemophilus influenzae</em> dominance. Accepted abstract, ASM Microbe 2027, Chicago.</li>
+        <li><b>Ortega Cambara J.C. et al.</b> Network analysis of the broiler caecal microbiota reveals commensal reservoirs linked to resistance and virulence under Dulse feeding. Poster, ESCMID Global 2026, Munich.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Tools mentioned</h4>
+      <ul>
+        <li><a href="https://github.com/Julio92-C/pneuma">PNEUMA</a>: Nextflow pipeline, raw ONT reads to taxonomy and resistance profiles.</li>
+        <li><a href="https://github.com/Julio92-C/meridian">MERIDIAN</a>: R workflow from profiles to statistics and a full report, driven by one config file.</li>
+        <li><a href="https://julio92-c.github.io/contamscope/">contamscope</a>: R package for contaminant assessment in low-biomass samples with negative controls.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="walks">
+    <a class="walk out" href="https://www.youtube.com/watch?v=L8vsedNUvVI"><span class="ep">EP 01</span><h3>What is long-read metagenomics?</h3><p>Shotgun vs 16S, why Nanopore, and the journey from sample to result.</p><span class="soon">Watch now ▸</span></a>
+    <div class="walk"><span class="ep">EP 02</span><h3>From FASTQ to “who is there”</h3><p>Kraken2 and Bracken on ONT reads, step by step.</p><span class="soon">Next episode</span></div>
+    <div class="walk"><span class="ep">EP 03</span><h3>Finding resistance genes with ABRicate</h3><p>Screening reads and assemblies against CARD, VFDB and PlasmidFinder.</p><span class="soon">Coming soon</span></div>
+    <div class="walk"><span class="ep">EP 04</span><h3>Is it real or contamination?</h3><p>Negative controls and low-biomass samples, with contamscope.</p><span class="soon">Coming soon</span></div>
+    <div class="walk"><span class="ep">EP 05</span><h3>Assembling a bacterial genome from ONT reads</h3><p>Assembly, polishing and quality checks.</p><span class="soon">Coming soon</span></div>
+    <div class="walk"><span class="ep">EP 06</span><h3>Build a microbiome explorer in Shiny</h3><p>From a results table to an interactive app.</p><span class="soon">Coming soon</span></div>
+  </div>
+  <div class="yt">
+    <a class="btn" href="https://www.youtube.com/@bioinformaticscience3664">Watch the channel</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap mono">
+  <span>© 2026 Bioinformatic Science</span>
+  <span><a href="https://www.youtube.com/@bioinformaticscience3664">YouTube</a> · <a href="https://github.com/Julio92-C">GitHub</a> · <a href="#top">Back to top ↑</a></span>
+</div></footer>
+
+<script>
+(function(){
+  var C=['#e4dccb','#b8d3c8','#6fa595','#2f7a6e','#0f5c55'];
+  function draw(d){
+    var cal=d.calendar||[], start=new Date(d.calendar_start+'T00:00:00Z'), off=start.getUTCDay();
+    var max=Math.max.apply(null,cal.concat([1])), cell=13, gap=3, weeks=Math.ceil((cal.length+off)/7);
+    var svg=document.getElementById('heatmap'), w=weeks*(cell+gap)+30, h=7*(cell+gap)+22, out='';
+    var mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], last=-1;
+    cal.forEach(function(n,i){
+      var k=i+off, x=30+Math.floor(k/7)*(cell+gap), y=18+(k%7)*(cell+gap);
+      var lv=n===0?0:Math.min(4,1+Math.floor(3.999*Math.sqrt(n/max)));
+      var dt=new Date(start.getTime()+i*864e5);
+      out+='<rect x="'+x+'" y="'+y+'" width="'+cell+'" height="'+cell+'" fill="'+C[lv]+'"><title>'+n+' on '+dt.toISOString().slice(0,10)+'</title></rect>';
+      if(dt.getUTCDate()<=7&&dt.getUTCDay()===0&&dt.getUTCMonth()!==last){last=dt.getUTCMonth();out+='<text x="'+x+'" y="11" font-size="10" font-family="JetBrains Mono" fill="#5a5446">'+mon[last]+'</text>';}
+    });
+    ['Mon','Wed','Fri'].forEach(function(t,j){out+='<text x="0" y="'+(18+(2*j+1)*(cell+gap)+10)+'" font-size="9" font-family="JetBrains Mono" fill="#5a5446">'+t+'</text>';});
+    svg.setAttribute('width',w);svg.setAttribute('height',h);svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=out;
+    document.querySelectorAll('[data-k]').forEach(function(el){var v=d[el.dataset.k];if(v!=null)el.textContent=v.toLocaleString('en-GB');});
+    if(d.updated)document.getElementById('stats-updated').textContent='Updated '+d.updated;
+  }
+  var m=document.getElementById('mail');
+  if(m){var a=m.dataset.u+'@'+m.dataset.d;m.href='mailto:'+a;m.title=a;}
+  var pl=document.querySelector('#ep01-player button');
+  function play(t){var b=document.querySelector('#ep01-player button'),box=document.getElementById('ep01-player');
+    if(location.protocol==='file:'){window.open('https://www.youtube.com/watch?v='+pl.dataset.id+'&t='+(t||0)+'s','_blank');return;}
+    var f=document.createElement('iframe');f.referrerPolicy='strict-origin-when-cross-origin';
+    f.src='https://www.youtube-nocookie.com/embed/'+pl.dataset.id+'?autoplay=1&rel=0&start='+(t||0);
+    f.title='EP01: What is long-read metagenomics?';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
+    box.innerHTML='';box.appendChild(f);}
+  if(pl){pl.addEventListener('click',function(){play(0);});
+    document.querySelectorAll('.chap a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();play(a.dataset.t);document.getElementById('ep01-player').scrollIntoView({behavior:'smooth',block:'center'});});});}
+  fetch('data/stats.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(draw).catch(function(){});
+})();
+</script>
+</body>
+</html>
